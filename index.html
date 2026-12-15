@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeriveIt — A Derivative Calculator That Shows Its Rules</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="DeriveIt Home">
+        <span class="brand-mark" aria-hidden="true">d/dx</span>
+        <span class="brand-name">DeriveIt</span>
+      </a>
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <a href="#home">Home</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#rules">Rules</a>
+        <a href="#examples">Examples</a>
+        <a href="#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- A. Home Section -->
+    <section id="home" class="home-section">
+      <div class="container home-grid">
+        <div class="home-copy">
+          <p class="eyebrow">Green International University &middot; Calculus Project</p>
+          <h1>DeriveIt: A Derivative Calculator That Shows Its Rules</h1>
+          <p class="lead">
+            An educational symbolic differentiation tool designed to help students understand
+            <em>how</em> derivatives are found. Enter a function of <code>x</code> to see the
+            exact differentiation rules applied step by step alongside a live graph of
+            <code>f(x)</code> and <code>f'(x)</code>.
+          </p>
+          <div class="home-actions">
+            <a href="#calculator" class="btn btn-primary" id="start-calculating-btn">Start Calculating</a>
+            <a href="#rules" class="btn btn-secondary">Review the 10 Rules</a>
+          </div>
+        </div>
+        <aside class="home-preview" aria-label="Sample derivation preview">
+          <div class="preview-header">
+            <span class="preview-label">Sample Derivation</span>
+            <span class="rule-pill">Chain &amp; Power Rule</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-row">
+              <span class="math-tag">f(x)</span>
+              <span class="math-expr">(3x + 2)<sup>4</sup></span>
+            </div>
+            <div class="preview-step">
+              Let <code>u = 3x + 2</code>, so <code>d/du[u<sup>4</sup>] = 4u<sup>3</sup></code> and <code>du/dx = 3</code>.
+            </div>
+            <div class="preview-row preview-result">
+              <span class="math-tag">f'(x)</span>
+              <span class="math-expr">12(3x + 2)<sup>3</sup></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- B. Derivative Calculator, C. Step-by-Step Solutions, D. Graph Section -->
+    <section id="calculator" class="workspace-section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Derivative Calculator</h2>
+          <p>Enter an expression in terms of <code>x</code>. Supports polynomials, products, quotients, powers, exponentials, logarithms, and trigonometric functions.</p>
+        </div>
+
+        <div class="calculator-panel">
+          <form id="calc-form" class="calc-form" novalidate>
+            <label for="expr-input" class="sr-only">Mathematical expression in terms of x</label>
+            <div class="input-group">
+              <span class="input-prefix" aria-hidden="true">d/dx [</span>
+              <input
+                type="text"
+                id="expr-input"
+                name="expression"
+                value="(3x + 2)^4"
+                placeholder="e.g. x^3 + 2x^2, sin(x), (x^2 + 1)/(x + 1)"
+                autocomplete="off"
+                spellcheck="false"
+              >
+              <span class="input-suffix" aria-hidden="true">]</span>
+            </div>
+            <div class="form-buttons">
+              <button type="submit" class="btn btn-primary" id="differentiate-btn">Differentiate</button>
+              <button type="button" class="btn btn-outline" id="clear-btn">Clear</button>
+            </div>
+          </form>
+
+          <div class="quick-bar" aria-label="Quick math symbols and sample expressions">
+            <div class="quick-symbols">
+              <span class="bar-label">Insert:</span>
+              <button type="button" class="chip" data-insert="^">x<sup>n</sup> (^)</button>
+              <button type="button" class="chip" data-insert="sin(x)">sin(x)</button>
+              <button type="button" class="chip" data-insert="cos(x)">cos(x)</button>
+              <button type="button" class="chip" data-insert="tan(x)">tan(x)</button>
+              <button type="button" class="chip" data-insert="e^x">e<sup>x</sup></button>
+              <button type="button" class="chip" data-insert="ln(x)">ln(x)</button>
+            </div>
+            <div class="quick-samples">
+              <span class="bar-label">Try:</span>
+              <button type="button" class="chip chip-sample" data-expr="x^3 + 2x^2">x<sup>3</sup> + 2x<sup>2</sup></button>
+              <button type="button" class="chip chip-sample" data-expr="(x^2 + 1)(x + 3)">(x<sup>2</sup> + 1)(x + 3)</button>
+              <button type="button" class="chip chip-sample" data-expr="(x^2 + 1)/(x + 1)">(x<sup>2</sup> + 1)/(x + 1)</button>
+              <button type="button" class="chip chip-sample" data-expr="tan(x)">tan(x)</button>
+            </div>
+          </div>
+
+          <div id="error-box" class="error-box" role="alert" hidden></div>
+
+          <div id="summary-bar" class="summary-bar">
+            <div class="summary-card">
+              <span class="summary-label">Original Function &nbsp;<code>f(x)</code></span>
+              <div id="original-output" class="summary-math"></div>
+            </div>
+            <div class="summary-card summary-card-accent">
+              <span class="summary-label">First Derivative &nbsp;<code>f'(x)</code></span>
+              <div id="derivative-output" class="summary-math"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="analysis-grid">
+          <!-- C. Step-by-Step Solutions -->
+          <section class="panel steps-panel" aria-labelledby="steps-heading">
+            <div class="panel-header">
+              <h3 id="steps-heading">Step-by-Step Solution</h3>
+              <span id="rules-used-count" class="panel-meta"></span>
+            </div>
+            <div id="steps-container" class="steps-list">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- D. Graph Section -->
+          <section class="panel graph-panel" aria-labelledby="graph-heading">
+            <div class="panel-header">
+              <h3 id="graph-heading">Function &amp; Derivative Graph</h3>
+              <div class="graph-controls">
+                <button type="button" class="graph-btn" id="zoom-in-btn" title="Zoom in" aria-label="Zoom in">+</button>
+                <button type="button" class="graph-btn" id="zoom-out-btn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                <button type="button" class="graph-btn" id="zoom-reset-btn" title="Reset view">Reset</button>
+              </div>
+            </div>
+            <div class="graph-legend">
+              <span class="legend-item">
+                <span class="legend-swatch swatch-fx" aria-hidden="true"></span>
+                <span><code>f(x)</code> Original</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch swatch-dfx" aria-hidden="true"></span>
+                <span><code>f'(x)</code> Derivative</span>
+              </span>
+              <span id="graph-coords" class="graph-coords">Move cursor over graph to inspect values</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="derivative-graph" width="640" height="440" aria-label="Graph comparing f(x) and f'(x)"></canvas>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Rules Section -->
+    <section id="rules" class="rules-section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>The 10 Differentiation Rules</h2>
+          <p>DeriveIt applies these standard calculus rules directly to the structure of your expression.</p>
+        </div>
+        <div id="rules-grid" class="rules-grid">
+          <!-- Populated from JS so rules stay synchronized -->
+        </div>
+      </div>
+    </section>
+
+    <!-- F. Examples Section -->
+    <section id="examples" class="examples-section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Worked Examples</h2>
+          <p>Select any example below to load it into the calculator, view its step-by-step rules, and plot both curves.</p>
+        </div>
+        <div class="examples-grid">
+          <button type="button" class="example-btn" data-example="x^2 + 3x">
+            <span class="example-expr">x<sup>2</sup> + 3x</span>
+            <span class="example-rule">Sum &amp; Power Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="x^4 - 5x^2 + 7">
+            <span class="example-expr">x<sup>4</sup> &minus; 5x<sup>2</sup> + 7</span>
+            <span class="example-rule">Power, Constant Multiple &amp; Constant</span>
+          </button>
+          <button type="button" class="example-btn" data-example="(x^2 + 1)(x + 3)">
+            <span class="example-expr">(x<sup>2</sup> + 1)(x + 3)</span>
+            <span class="example-rule">Product Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="(x^2 + 1)/(x + 1)">
+            <span class="example-expr">(x<sup>2</sup> + 1) / (x + 1)</span>
+            <span class="example-rule">Quotient Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="(2x + 1)^5">
+            <span class="example-expr">(2x + 1)<sup>5</sup></span>
+            <span class="example-rule">Chain &amp; Power Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="sin(x)">
+            <span class="example-expr">sin(x)</span>
+            <span class="example-rule">Trigonometric Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="cos(x)">
+            <span class="example-expr">cos(x)</span>
+            <span class="example-rule">Trigonometric Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="e^x">
+            <span class="example-expr">e<sup>x</sup></span>
+            <span class="example-rule">Exponential Rule</span>
+          </button>
+          <button type="button" class="example-btn" data-example="ln(x)">
+            <span class="example-expr">ln(x)</span>
+            <span class="example-rule">Logarithmic Rule</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. About Project Section -->
+    <section id="about" class="about-section">
+      <div class="container about-grid">
+        <div class="about-info">
+          <div class="section-heading">
+            <h2>About This Project</h2>
+          </div>
+          <dl class="project-meta">
+            <div class="meta-row">
+              <dt>Project</dt>
+              <dd>DeriveIt: A Derivative Calculator That Shows Its Rules</dd>
+            </div>
+            <div class="meta-row">
+              <dt>University</dt>
+              <dd>Green International University</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Group Members</dt>
+              <dd>
+                <ul class="member-list">
+                  <li>Amna</li>
+                  <li>Iman</li>
+                  <li>Haris</li>
+                  <li>Ayesha</li>
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div class="about-conclusion">
+          <h3>Project Conclusion</h3>
+          <p>
+            DeriveIt demonstrates how symbolic computation can support calculus education by
+            connecting each algebraic transformation to its formal differentiation rule. Rather
+            than treating differentiation as a black box, the application parses user input into
+            an expression tree, applies the ten foundational rules of single-variable calculus,
+            and visualizes both the original function and its rate of change on a shared
+            coordinate plane.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>DeriveIt &middot; Green International University</span>
+      <span>Built with HTML, CSS &amp; JavaScript</span>
+    </div>
+  </footer>
+
+  <script src="js/parser.js"></script>
+  <script src="js/differentiator.js"></script>
+  <script src="js/graph.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
